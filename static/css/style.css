@@ -1,0 +1,470 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ─── DARK MODE (default) ─── */
+:root {
+    --bg-color: #0f1115;
+    --panel-bg: rgba(22, 26, 32, 0.88);
+    --panel-border: rgba(255, 255, 255, 0.1);
+    --text-primary: #ffffff;
+    --text-secondary: #8b92a5;
+    --accent-blue: #33CCFF;
+    --accent-green: #33FF99;
+    --accent-red: #FF3366;
+    --accent-yellow: #FFCC00;
+    --blur-effect: blur(12px);
+    --card-hover: rgba(255, 255, 255, 0.06);
+    --card-bg: rgba(255, 255, 255, 0.03);
+    --card-border: rgba(255, 255, 255, 0.05);
+    --btn-bg: rgba(255,255,255,0.05);
+    --btn-hover: rgba(255,255,255,0.1);
+    --scrollbar-thumb: rgba(255,255,255,0.2);
+    --scrollbar-thumb-hover: rgba(255,255,255,0.4);
+}
+
+/* ─── LIGHT MODE override ─── */
+body.light {
+    --bg-color: #f0f4f8;
+    --panel-bg: rgba(255, 255, 255, 0.92);
+    --panel-border: rgba(0, 0, 0, 0.1);
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --accent-blue: #0ea5e9;
+    --accent-green: #10b981;
+    --accent-red: #ef4444;
+    --accent-yellow: #f59e0b;
+    --card-hover: rgba(0, 0, 0, 0.04);
+    --card-bg: rgba(0, 0, 0, 0.02);
+    --card-border: rgba(0, 0, 0, 0.06);
+    --btn-bg: rgba(0,0,0,0.05);
+    --btn-hover: rgba(0,0,0,0.08);
+    --scrollbar-thumb: rgba(0,0,0,0.15);
+    --scrollbar-thumb-hover: rgba(0,0,0,0.3);
+}
+
+/* ─── THEME TOGGLE BUTTON ─── */
+#theme-toggle {
+    background: var(--btn-bg);
+    border: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#theme-toggle:hover {
+    background: var(--btn-hover);
+    transform: rotate(20deg);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    overflow: hidden;
+    transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+#app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    position: relative;
+}
+
+/* TOP BAR */
+#top-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 60px;
+    background: var(--panel-bg);
+    backdrop-filter: var(--blur-effect);
+    -webkit-backdrop-filter: var(--blur-effect);
+    border-bottom: 1px solid var(--panel-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+
+.brand {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.brand-dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--accent-blue);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent-blue);
+}
+
+.global-status {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* EXPLANATION BAR */
+#explanation-bar {
+    position: absolute;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(51, 204, 255, 0.15);
+    border: 1px solid rgba(51, 204, 255, 0.3);
+    color: var(--accent-blue);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 1000;
+    backdrop-filter: var(--blur-effect);
+    transition: all 0.5s ease;
+}
+
+#explanation-bar.weak {
+    background: rgba(255, 204, 0, 0.15);
+    border-color: rgba(255, 204, 0, 0.3);
+    color: var(--accent-yellow);
+}
+
+#explanation-bar.offline {
+    background: rgba(255, 51, 102, 0.15);
+    border-color: rgba(255, 51, 102, 0.3);
+    color: var(--accent-red);
+}
+
+/* MAP */
+#map {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 1;
+    background: var(--bg-color); /* Matches dark map tiles */
+}
+
+/* Dark mode: invert standard OSM tiles */
+body:not(.light) .leaflet-layer,
+body:not(.light) .leaflet-control-zoom-in,
+body:not(.light) .leaflet-control-zoom-out,
+body:not(.light) .leaflet-control-attribution {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+
+/* Light mode: no filter needed (CartoDB Positron is already light) */
+body.light .leaflet-layer,
+body.light .leaflet-control-zoom-in,
+body.light .leaflet-control-zoom-out,
+body.light .leaflet-control-attribution {
+  filter: none;
+}
+
+/* RIGHT PANEL */
+#right-panel {
+    position: absolute;
+    right: 20px; top: 120px; bottom: 40px;
+    width: 320px;
+    background: var(--panel-bg);
+    backdrop-filter: var(--blur-effect);
+    -webkit-backdrop-filter: var(--blur-effect);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.panel-header {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    margin-top: 20px;
+}
+.panel-header:first-child {
+    margin-top: 0;
+}
+
+/* VEHICLE CARDS (INFO) */
+.vehicle-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.vehicle-card:hover {
+    background: var(--card-hover);
+    transform: translateY(-2px);
+}
+
+.vehicle-card.active {
+    border-color: var(--accent-blue);
+    background: rgba(51, 204, 255, 0.05);
+}
+
+.v-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.v-name {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.v-eta {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent-green);
+}
+
+.v-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.v-pill {
+    background: var(--btn-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+}
+
+/* SIMULATION CONTROLS */
+.control-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.btn {
+    background: var(--btn-bg);
+    border: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.btn.active {
+    background: var(--accent-blue);
+    color: #000;
+    border-color: var(--accent-blue);
+}
+
+.btn.danger.active {
+    background: var(--accent-red);
+    color: #fff;
+    border-color: var(--accent-red);
+}
+
+.btn.warning.active {
+    background: var(--accent-yellow);
+    color: #000;
+    border-color: var(--accent-yellow);
+}
+
+.btn.full {
+    grid-column: span 2;
+}
+
+/* FLOATING INFO CARD */
+#floating-info {
+    position: absolute;
+    left: 20px;
+    bottom: 40px;
+    width: 300px;
+    background: var(--panel-bg);
+    backdrop-filter: var(--blur-effect);
+    -webkit-backdrop-filter: var(--blur-effect);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 20px;
+    z-index: 1000;
+    transform: translateY(200%);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+#floating-info.visible {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.fi-title {
+    font-weight: 700;
+    font-size: 18px;
+    margin-bottom: 16px;
+}
+
+.fi-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--panel-border);
+    padding-bottom: 12px;
+}
+.fi-row:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.fi-label {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.fi-value {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+/* CUSTOM MARKER CSS */
+.bus-marker {
+    width: 30px;
+    height: 30px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    transition: all 0.1s linear; /* Enables smooth manual interpolation */
+    border: 3px solid #000;
+}
+
+.bus-marker.offline {
+    opacity: 0.6;
+    border-color: var(--accent-red);
+}
+
+.bus-marker.weak {
+    border-color: var(--accent-yellow);
+}
+
+.bus-marker.live {
+    border-color: var(--accent-blue);
+}
+
+.bus-inner {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+}
+
+/* ─── PULSE ANIMATION for selected marker ─── */
+@keyframes busPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(51, 204, 255, 0.7); }
+    50%  { box-shadow: 0 0 0 10px rgba(51, 204, 255, 0.0); }
+    100% { box-shadow: 0 0 0 0 rgba(51, 204, 255, 0.0); }
+}
+
+.bus-pulse {
+    animation: busPulse 1.4s infinite ease-in-out;
+}
+
+/* ─── TRACKING LABEL (map tooltip near selected bus) ─── */
+.tracking-label {
+    background: var(--panel-bg);
+    backdrop-filter: var(--blur-effect);
+    -webkit-backdrop-filter: var(--blur-effect);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.tl-tag {
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--accent-blue);
+}
+
+.tl-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.tl-stop {
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+/* ─── TRACKING BADGE in panel cards ─── */
+.v-tracking-badge {
+    display: inline-block;
+    background: var(--accent-blue);
+    color: #000;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 4px;
+    margin-left: 6px;
+    letter-spacing: 0.5px;
+    vertical-align: middle;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent; 
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb); 
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover); 
+}

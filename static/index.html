@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetRide — Smart Bus Tracker</title>
+  <meta name="description" content="NetRide — AI-powered real-time bus tracking with predictive intelligence" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header id="top-nav">
+    <div class="nav-left">
+      <div class="logo-mark">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>
+      </div>
+      <span class="logo-text">NetRide</span>
+    </div>
+
+    <div class="nav-center">
+      <div class="nav-pill select-wrap">
+        <select id="bus-select">
+          <option value="A1">B2 — Velachery to Guindy</option>
+          <option value="B2">A1 — Adyar to T.Nagar</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div class="status-box top-status-bar" id="top-status-bar">
+        <div class="status-icon" id="top-status-icon">●</div>
+        <div class="status-content">
+          <div class="status-title" id="top-status-title">Evaluating</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Area -->
+  <main id="main-content">
+    
+    <!-- Left Column: Map + Sim Bar -->
+    <div class="map-column">
+      <div id="map-container">
+        <div id="map"></div>
+        <div id="toast-container"></div>
+      </div>
+      
+      <!-- Simulation Bar -->
+      <div class="sim-bar">
+        <div class="sim-label">Simulate</div>
+        <div class="sim-buttons">
+          <button id="auto-sim-btn" class="sim-btn demo-btn">▶ Demo</button>
+          <div class="sim-divider"></div>
+          <button class="sim-btn active manual-btn" data-mode="strong">Strong</button>
+          <button class="sim-btn manual-btn" data-mode="weak">Weak</button>
+          <button class="sim-btn manual-btn" data-mode="offline">Offline</button>
+          <button class="sim-btn manual-btn" data-mode="traffic">Traffic</button>
+          <button class="sim-btn manual-btn" data-mode="battery">Battery</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside id="sidebar">
+      
+      <!-- Hero: ETA countdown + delay -->
+      <section class="sidebar-section sb-hero">
+        <div class="route-label" id="sidebar-route">B2 — VELACHERY TO GUINDY</div>
+        <div class="hero-eta-row">
+          <div class="eta-large" id="live-countdown">--:--</div>
+          <div class="on-time-pill" id="delay-badge">
+            <div class="on-time-dot" id="delay-dot"></div>
+            <span id="delay-text">On time</span>
+          </div>
+        </div>
+        <div class="hero-subtitle" id="hero-subtitle">to final stop</div>
+        <!-- Smart insight line -->
+        <div class="insight-line" id="insight-line">
+          <span class="insight-icon">🧠</span>
+          <span id="insight-text">Evaluating route conditions...</span>
+        </div>
+      </section>
+
+      <!-- Next Stop Card -->
+      <section class="sidebar-section sb-next-stop" id="next-stop-card">
+        <div class="next-stop-header">
+          <span class="next-stop-label">Next Stop</span>
+          <span class="next-stop-status-pill" id="next-stop-status">LIVE</span>
+        </div>
+        <div class="next-stop-name" id="next-stop-name">--</div>
+        <div class="next-stop-eta" id="next-stop-eta">--</div>
+      </section>
+
+      <!-- Stops Timeline (skips first = next stop card) -->
+      <section class="sidebar-section sb-timeline" id="timeline-section">
+        <div class="section-heading">Upcoming Stops</div>
+        <ul class="timeline-stops" id="next-stops-list"></ul>
+      </section>
+
+      <!-- Confidence + Explainer -->
+      <section class="sidebar-section sb-status">
+        <div class="status-box" id="sidebar-status-box">
+          <div class="status-icon" id="sidebar-status-icon">●</div>
+          <div class="status-content">
+            <div class="status-title" id="sidebar-status-title">Live tracking</div>
+            <div class="status-subtext" id="sidebar-status-subtext">Receiving real-time GPS updates</div>
+          </div>
+        </div>
+
+        <!-- Confidence bar -->
+        <div class="confidence-bar-wrap">
+          <div class="conf-bar-header">
+            <span class="conf-bar-label">Confidence</span>
+            <span class="conf-bar-value" id="conf-bar-pct">100%</span>
+          </div>
+          <div class="conf-bar-track">
+            <div class="conf-bar-fill" id="conf-bar-fill" style="width:100%"></div>
+          </div>
+        </div>
+
+        <!-- Why this mode? explainer -->
+        <div class="why-box" id="why-box">
+          <div class="why-title" id="why-title">Why live mode?</div>
+          <ul class="why-reasons" id="why-reasons">
+            <li>GPS signal strong</li>
+            <li>Updates every 1.5s</li>
+          </ul>
+        </div>
+
+        <div class="status-grid-compact">
+          <div class="sg-item"><span class="sg-label">Network</span><span class="sg-val" id="status-network">Strong</span></div>
+          <div class="sg-item"><span class="sg-label">Last GPS</span><span class="sg-val" id="status-last-update">0s</span></div>
+          <div class="sg-item"><span class="sg-label">Accuracy</span><span class="sg-val" id="status-accuracy">±5m</span></div>
+          <div class="sg-item"><span class="sg-label">Speed</span><span class="sg-val" id="status-speed">30 km/h</span></div>
+        </div>
+      </section>
+
+    </aside>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/script.js"></script>
+</body>
+</html>
