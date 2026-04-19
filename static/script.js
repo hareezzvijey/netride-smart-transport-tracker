@@ -462,6 +462,9 @@ function showStatusToast(message, conf) {
    const tc = document.getElementById('toast-container');
    if(!tc) return;
    
+   // Clean existing toasts to ensure the UI looks exceptionally clean and single-focused
+   tc.innerHTML = '';
+   
    const wrap = document.createElement('div');
    wrap.className = 'toast-wrap';
    

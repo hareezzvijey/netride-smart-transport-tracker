@@ -58,7 +58,8 @@ def fetch_osrm_route(waypoints: list):
     url = (f"http://router.project-osrm.org/route/v1/driving/{coord_str}"
            "?overview=full&geometries=geojson")
     try:
-        resp = http_requests.get(url, timeout=10)
+        headers = {"User-Agent": "NetRideTracker/1.0 (Student Hackathon Project)"}
+        resp = http_requests.get(url, headers=headers, timeout=10)
         data = resp.json()
         if data.get("code") == "Ok" and data.get("routes"):
             coords = data["routes"][0]["geometry"]["coordinates"]
@@ -123,6 +124,14 @@ def _get_public_state(bus_id: str) -> dict:
         bus_id = "A1"
     
     st = buses_state[bus_id]
+    
+    # Drain any internal alerts into the public payload
+    if st["_pending_alerts"]:
+        st["alerts"] = list(st["_pending_alerts"])
+        st["_pending_alerts"].clear()
+    else:
+        st["alerts"] = []
+        
     pub = {k: v for k, v in st.items() if not k.startswith("_")}
     
     now = time.time()
@@ -253,8 +262,9 @@ def _simulation_tick() -> None:
         if should_update:
             st["_last_update_t"] = now
             if st["_offline_buffer"]:
+                packet_count = len(st["_offline_buffer"])
                 st["_offline_buffer"] = []
-                st["_pending_alerts"].append("Synced with real GPS")
+                st["_pending_alerts"].append(f"Store-and-Forward Sync: Successfully restored {packet_count} buffered GPS packets to backend!")
             st["mode"] = "live" if network in ("strong", "traffic") else "delayed"
         else:
             elapsed = now - st["_last_update_t"]
